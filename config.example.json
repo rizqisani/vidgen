@@ -1,0 +1,17 @@
+{
+  "openrouter_api_key": "",
+  "elevenlabs_api_key": "",
+  "script_model": "google/gemini-3.8-flash",
+  "render_mode": "local",
+  "video_model": "google/veo-3.1-fast",
+  "video_duration": 8,
+  "video_clip_mode": "single",
+  "video_generate_audio": true,
+  "video_audio_mode": "video_model",
+  "video_audio_model": "elevenlabs/eleven-v4",
+  "video_audio_voice": "sarah",
+  "audio_mode": "openrouter_tts",
+  "audio_model": "elevenlabs/eleven-flash-v2.5",
+  "audio_voice": "sarah",
+  "video_style": "english_explainer"
+}

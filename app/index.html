@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short Video Generator — Pa Apep Studio</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: #15151a;
+      --surface-2: #1e1e25;
+      --border: #2c2c36;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --yellow: #facc15;
+      --yellow-dark: #eab308;
+      --green: #22c55e;
+      --red: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .brand span.badge {
+      background: var(--yellow);
+      color: #0f0f12;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-right: 6px;
+    }
+    .status-dot.ok { background: var(--green); }
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--yellow); color: #0f0f12; }
+    .btn-primary:hover:not(:disabled) { background: var(--yellow-dark); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--yellow); }
+    .btn-danger { background: #3b1d20; color: #fca5a5; border: 1px solid #7f1d1d; padding: 6px 10px; font-size: 12px; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 60px;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    main > div { min-width: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      min-width: 0;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+    textarea { resize: vertical; min-height: 78px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 14px; }
+
+    .scene-item {
+      background: #101014;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .scene-pill {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    video {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .output-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .output-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      gap: 8px;
+    }
+    .output-row .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--yellow);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      z-index: 100;
+      display: none;
+      max-width: 380px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .toast.error { border-color: var(--red); color: #fecaca; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>🎬 Short Video Generator</span>
+    <span class="badge">OPENROUTER</span>
+  </div>
+  <div class="header-actions">
+    <span id="apiStatus" style="font-size:12px;color:var(--muted)">
+      <span class="status-dot" id="apiDot"></span>API belum diisi
+    </span>
+    <button class="btn-secondary btn-sm" onclick="openSettings()">⚙️ Settings</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT COLUMN -->
+  <div>
+    <!-- 1. Brief Generator -->
+    <section class="card">
+      <h2>
+        <span>1. Generate Brief dengan OpenRouter</span>
+        <select id="videoType" style="width:auto;font-size:12px;padding:5px 10px">
+          <option value="english_explainer">English Explainer</option>
+          <option value="speaking_tips">Speaking Tips</option>
+          <option value="grammar_tips">Grammar Tips</option>
+          <option value="vocabulary">Vocabulary</option>
+          <option value="general_explainer">General Explainer</option>
+        </select>
+      </h2>
+      <label for="briefInput">Masukkan ide / brief singkat video</label>
+      <textarea id="briefInput" placeholder="Contoh: Perbedaan penggunaan 'in', 'on', 'at' untuk waktu dan tempat dengan contoh kalimat sehari-hari..."></textarea>
+      <div class="grid-2 mt-2">
+        <div>
+          <label for="scriptModelQuick">Model Skrip (OpenRouter)</label>
+          <input type="text" id="scriptModelQuick" list="modelPresets" placeholder="google/gemini-2.0-flash-001" />
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn-primary" id="btnGenerate" onclick="generateBrief()" style="width:100%">
+            ✨ Generate Brief
+          </button>
+        </div>
+      </div>
+      <div class="hint">Hasil brief akan masuk ke editor scene di bawah. Kamu bisa meninjau/mengedit sebelum dirender menjadi video.</div>
+    </section>
+
+    <!-- 2. Render Engine & Audio / VO Configuration -->
+    <section class="card">
+      <h2>
+        <span>2. Engine Render & Audio / Voiceover (VO)</span>
+        <button class="btn-secondary btn-sm" onclick="copyVoText()">📋 Copy Teks VO</button>
+      </h2>
+
+      <div style="margin-bottom:14px">
+        <label for="renderMode">Mode Render Video</label>
+        <select id="renderMode" onchange="toggleRenderMode()">
+          <option value="local">Renderer Lokal (Kartu Tajam + Pa Apep) + Audio TTS (Gemini TTS / ElevenLabs / Lokal)</option>
+          <option value="openrouter_video">Render Full AI Video via OpenRouter (Google Veo — Video + Audio Langsung, Tanpa ElevenLabs)</option>
+        </select>
+      </div>
+
+      <!-- OPENROUTER FULL VIDEO PANEL -->
+      <div id="openrouterVideoBox" style="display:none;background:#101014;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px">
+        <div class="grid-2">
+          <div>
+            <label for="videoModelQuick">Model Video (OpenRouter <code>/api/v1/videos</code>)</label>
+            <input type="text" id="videoModelQuick" list="videoModelPresets" value="google/veo-3.1-fast" placeholder="google/veo-3.1-fast" />
+            <datalist id="videoModelPresets">
+              <option value="google/veo-3.1-fast">Google Veo 3.1 Fast (Audio + 9:16)</option>
+              <option value="google/veo-3.1">Google Veo 3.1 (Kualitas Tinggi, Audio + 9:16)</option>
+              <option value="google/veo-3.1-lite">Google Veo 3.1 Lite (Hemat Kredit)</option>
+            </datalist>
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn-secondary btn-sm" type="button" onclick="refreshVideoModels()" style="width:100%;height:38px">↻ Muat Model Video dari OpenRouter</button>
+          </div>
+        </div>
+        <div class="grid-3 mt-2">
+          <div>
+            <label for="videoClipMode">Mode Klip</label>
+            <select id="videoClipMode">
+              <option value="single">1 Klip Ringkas (Hemat Kredit)</option>
+              <option value="per_scene">Per Scene → Gabung FFmpeg</option>
+            </select>
+          </div>
+          <div>
+            <label for="videoDuration">Durasi Klip (detik)</label>
+            <select id="videoDuration">
+              <option value="4">4 detik</option>
+              <option value="6">6 detik</option>
+              <option value="8" selected>8 detik</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+            <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text)">
+              <input type="checkbox" id="videoGenerateAudio" checked style="width:auto" />
+              Audio Bawaan Model
+            </label>
+          </div>
+        </div>
+        <div class="grid-3 mt-2">
+          <div>
+            <label for="videoAudioMode">Audio / Voiceover Video AI</label>
+            <select id="videoAudioMode" onchange="toggleVideoAudioMode()">
+              <option value="video_model">Audio bawaan model video (sinkron otomatis)</option>
+              <option value="openrouter_elevenlabs">ElevenLabs via OpenRouter</option>
+              <option value="openrouter_tts">OpenRouter TTS (Gemini, dll.)</option>
+              <option value="none">Tanpa audio</option>
+            </select>
+          </div>
+          <div id="videoAudioModelBox">
+            <label for="videoAudioModelQuick">Model TTS</label>
+            <input type="text" id="videoAudioModelQuick" list="ttsModelPresets" value="elevenlabs/eleven-v4" placeholder="elevenlabs/eleven-v4" />
+          </div>
+          <div id="videoAudioVoiceBox">
+            <label for="videoAudioVoiceQuick">Voice Name / ID</label>
+            <input type="text" id="videoAudioVoiceQuick" list="voicePresets" value="Ayu" placeholder="Ayu atau voice ID" />
+          </div>
+        </div>
+        <div class="hint" style="margin-top:10px">
+          ⚠️ Catatan: Model teks Gemini (seperti <code>google/gemini-3.8-flash</code>) hanya menghasilkan skrip/JSON, bukan MP4. Untuk render video+audio full langsung dengan API Key OpenRouter yang sama, gunakan model video Google seperti <code>google/veo-3.1-fast</code> (atau lainnya dari daftar di atas).
+        </div>
+      </div>
+
+      <!-- LOCAL RENDERER AUDIO PANEL -->
+      <div id="localAudioBox">
+        <div class="grid-2">
+          <div>
+            <label for="audioMode">Sumber Audio</label>
+            <select id="audioMode" onchange="toggleAudioMode()">
+              <option value="openrouter_tts">OpenRouter TTS — Google Gemini TTS / ElevenLabs (1 API Key)</option>
+              <option value="elevenlabs_direct">ElevenLabs API Langsung (Semua Voice ID Indonesia spt Ayu)</option>
+              <option value="openrouter_elevenlabs">ElevenLabs via OpenRouter (Legacy)</option>
+              <option value="upload">Upload File MP3 (Manual / ElevenLabs)</option>
+              <option value="gtts">Auto TTS Lokal (Bilingual ID + EN)</option>
+              <option value="none">Tanpa Audio (Silent)</option>
+            </select>
+          </div>
+          <div id="uploadBox" style="display:none">
+            <label for="audioFile">Upload MP3 Voiceover</label>
+            <input type="file" id="audioFile" accept="audio/*" onchange="uploadAudio()" />
+            <div class="hint" id="uploadStatus">Belum ada file diupload.</div>
+          </div>
+          <div id="openrouterAudioBox">
+            <label for="audioModelQuick">Model TTS (OpenRouter)</label>
+            <div class="row" style="flex-wrap:nowrap;gap:6px">
+              <input type="text" id="audioModelQuick" list="ttsModelPresets" value="google/gemini-3.8-flash-tts" placeholder="google/gemini-3.8-flash-tts" />
+              <button class="btn-secondary btn-sm" type="button" onclick="refreshSpeechModels()" title="Muat daftar model TTS dari OpenRouter">↻</button>
+            </div>
+            <datalist id="ttsModelPresets">
+              <option value="elevenlabs/eleven-flash-v2.5">ElevenLabs Flash v2.5 (Versi Hemat & Cepat)</option>
+              <option value="elevenlabs/eleven-v4-turbo">ElevenLabs v4 Turbo (Seimbang)</option>
+              <option value="elevenlabs/eleven-v4">ElevenLabs v4 (Paling Ekspresif)</option>
+              <option value="elevenlabs/eleven-multilingual-v2">ElevenLabs Multilingual v2</option>
+              <option value="google/gemini-3.8-flash-tts">Google Gemini 3.8 Flash TTS</option>
+              <option value="google/gemini-3.8-flash-lite-tts">Google Gemini 3.8 Flash Lite TTS</option>
+              <option value="google/gemini-2.5-pro-tts">Google Gemini 2.5 Pro TTS</option>
+            </datalist>
+          </div>
+        </div>
+        <div class="mt-1" id="voiceRow">
+          <label for="audioVoiceQuick">Voice Name / Voice ID</label>
+          <input type="text" id="audioVoiceQuick" list="voicePresets" value="sarah" placeholder="sarah, jessica, bella, adam, george (atau Voice ID)" />
+          <datalist id="voicePresets">
+            <option value="sarah">ElevenLabs - sarah (Female, Soft & Natural)</option>
+            <option value="jessica">ElevenLabs - jessica (Female, Expressive)</option>
+            <option value="bella">ElevenLabs - bella (Female, Warm)</option>
+            <option value="laura">ElevenLabs - laura (Female, Upbeat)</option>
+            <option value="lily">ElevenLabs - lily (Female, Warm)</option>
+            <option value="alice">ElevenLabs - alice (Female, Clear)</option>
+            <option value="matilda">ElevenLabs - matilda (Female, Friendly)</option>
+            <option value="liam">ElevenLabs - liam (Young Male, Soft & Clear)</option>
+            <option value="chris">ElevenLabs - chris (Young Male, Casual & Soft)</option>
+            <option value="will">ElevenLabs - will (Young Male, Friendly & Warm)</option>
+            <option value="george">ElevenLabs - george (Male, Warm)</option>
+            <option value="adam">ElevenLabs - adam (Male, Deep)</option>
+            <option value="daniel">ElevenLabs - daniel (Male, Authoritative)</option>
+            <option value="Kore">Gemini — Kore (Female, Firm)</option>
+            <option value="Puck">Gemini — Puck (Male, Upbeat)</option>
+            <option value="Aoede">Gemini — Aoede (Female, Breezy)</option>
+            <option value="Charon">Gemini — Charon (Male, Informative)</option>
+            <option value="Fenrir">Gemini — Fenrir (Male, Excitable)</option>
+            <option value="Leda">Gemini — Leda (Female, Youthful)</option>
+            <option value="Zephyr">Gemini — Zephyr (Female, Bright)</option>
+          </datalist>
+          <div class="hint">OpenRouter ElevenLabs menerima 21 voice bawaan atau <strong>Voice ID</strong> 20-karakter. Untuk browsing &amp; pakai semua voice Indonesia (seperti <strong>Ayu - Sweet and Natural</strong>), isi ElevenLabs API Key di Settings lalu buka pencari voice di bawah.</div>
+          <div class="mt-1">
+            <button class="btn-secondary btn-sm" type="button" onclick="toggleElVoiceBrowser()">🎙️ Jelajahi Voice ElevenLabs Indonesia (ID)</button>
+          </div>
+          <div id="elVoiceBrowser" style="display:none;margin-top:10px;background:#101014;border:1px solid var(--border);border-radius:12px;padding:12px">
+            <div class="grid-3">
+              <div>
+                <input type="text" id="elSearchInput" placeholder="Cari: ayu, soft, young..." onkeydown="if(event.key==='Enter')loadElVoices()" />
+              </div>
+              <div>
+                <select id="elGenderFilter">
+                  <option value="">Semua Gender</option>
+                  <option value="female">Female (Wanita)</option>
+                  <option value="male">Male (Pria)</option>
+                </select>
+              </div>
+              <div class="row" style="flex-wrap:nowrap;gap:6px">
+                <select id="elScopeFilter">
+                  <option value="shared">Library ID</option>
+                  <option value="mine">My Voices</option>
+                </select>
+                <button class="btn-primary btn-sm" type="button" onclick="loadElVoices()">Cari</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap">
+              <div id="elVoiceHint" class="hint" style="margin:0">Klik Cari untuk memuat daftar voice bahasa Indonesia dari ElevenLabs.</div>
+              <label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--text);cursor:pointer">
+                <input type="checkbox" id="elFreeOnly" checked onchange="loadElVoices()" style="width:auto" />
+                Hanya Free Tier
+              </label>
+            </div>
+            <div id="elVoiceList" class="output-list" style="margin-top:8px;max-height:220px"></div>
+            <audio id="elPreviewAudio" style="display:none"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Scene Editor -->
+    <section class="card">
+      <h2>
+        <span>3. Editor Skrip & Scenes</span>
+        <div class="row">
+          <button class="btn-secondary btn-sm" onclick="addScene()">+ Scene</button>
+          <button class="btn-primary btn-sm" id="btnRender" onclick="renderVideo()">🎬 Render Video MP4</button>
+        </div>
+      </h2>
+      <div id="renderProgressBox" style="display:none;background:#101014;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+          <span id="renderProgressMsg" style="font-size:13px;color:var(--text);font-weight:600">Menyiapkan render...</span>
+          <div class="row" style="gap:8px;flex-wrap:nowrap">
+            <span id="renderProgressPct" style="font-size:12px;color:var(--yellow);font-weight:800">0%</span>
+            <button class="btn-danger" id="btnCancelRender" type="button" onclick="cancelRender()">Cancel</button>
+          </div>
+        </div>
+        <div style="width:100%;height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden">
+          <div id="renderProgressBar" style="width:0%;height:100%;background:var(--yellow);transition:width 0.25s ease"></div>
+        </div>
+      </div>
+      <div class="mt-1" style="margin-bottom:12px">
+        <label for="videoTitle">Judul Video</label>
+        <input type="text" id="videoTitle" value="Alternatif I'm Fine" />
+      </div>
+      <div id="scenesContainer"></div>
+    </section>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div>
+    <section class="card">
+      <h2>Preview Video (9:16)</h2>
+      <div class="preview-box">
+        <video id="videoPlayer" controls playsinline></video>
+        <div class="row" style="justify-content:center;width:100%">
+          <a id="downloadLink" class="btn btn-primary btn-sm" style="text-decoration:none;display:none" download>⬇️ Download MP4</a>
+          <a id="voTextLink" class="btn btn-secondary btn-sm" style="text-decoration:none;display:none" download>📝 Download Teks VO</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>Galeri Output</span>
+        <button class="btn-secondary btn-sm" onclick="loadOutputs()">↻ Refresh</button>
+      </h2>
+      <div id="outputList" class="output-list">
+        <div class="hint">Memuat daftar video...</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h2 style="margin-top:0">⚙️ Settings OpenRouter & Model</h2>
+    <div class="mt-1">
+      <label for="cfgApiKey">OpenRouter API Key</label>
+      <input type="password" id="cfgApiKey" placeholder="sk-or-v1-..." />
+      <div class="hint">Disimpan secara lokal di <code>config.json</code>. Bisa didapat di openrouter.ai/keys.</div>
+    </div>
+    <div class="mt-2">
+      <label for="cfgScriptModel">Default Model Skrip / Brief (OpenRouter)</label>
+      <input type="text" id="cfgScriptModel" list="modelPresets" placeholder="google/gemini-3.8-flash" />
+      <datalist id="modelPresets">
+        <option value="google/gemini-3.8-flash">Gemini 3.8 Flash (Cepat & Murah)</option>
+        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+        <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B Instruct</option>
+        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+      </datalist>
+    </div>
+    <div class="mt-2 grid-2">
+      <div>
+        <label for="cfgRenderMode">Default Mode Render</label>
+        <select id="cfgRenderMode">
+          <option value="local">Renderer Lokal (Kartu + Pa Apep)</option>
+          <option value="openrouter_video">Full AI Video (OpenRouter / Veo)</option>
+        </select>
+      </div>
+      <div>
+        <label for="cfgVideoModel">Default Model Video (OpenRouter)</label>
+        <input type="text" id="cfgVideoModel" list="videoModelPresets" placeholder="google/veo-3.1-fast" />
+      </div>
+    </div>
+    <div class="mt-2 grid-2">
+      <div>
+        <label for="cfgAudioMode">Default Engine Audio (Mode Lokal)</label>
+        <select id="cfgAudioMode">
+          <option value="openrouter_tts">OpenRouter TTS (Gemini / ElevenLabs)</option>
+          <option value="elevenlabs_direct">ElevenLabs API Langsung</option>
+          <option value="openrouter_elevenlabs">ElevenLabs via OpenRouter (Legacy)</option>
+          <option value="upload">Upload MP3 (Manual)</option>
+          <option value="gtts">Auto TTS Lokal</option>
+          <option value="none">Tanpa Audio</option>
+        </select>
+      </div>
+      <div>
+        <label for="cfgAudioModel">Default Model TTS</label>
+        <input type="text" id="cfgAudioModel" list="ttsModelPresets" placeholder="elevenlabs/eleven-flash-v2.5" />
+      </div>
+    </div>
+    <div class="mt-2">
+      <label for="cfgElevenLabsKey">ElevenLabs API Key (Opsional — untuk Voice Library Indonesia seperti Ayu)</label>
+      <input type="password" id="cfgElevenLabsKey" placeholder="sk_..." />
+      <div class="hint">Diperlukan jika ingin browsing &amp; memakai langsung ratusan voice Indonesia dari ElevenLabs Library (seperti Ayu - Sweet and Natural).</div>
+    </div>
+    <div class="mt-2">
+      <label for="cfgAudioVoice">Default Voice Name / Voice ID</label>
+      <input type="text" id="cfgAudioVoice" list="voicePresets" placeholder="Gemini: Kore / Puck / Aoede | ElevenLabs: Ayu" />
+    </div>
+    <div class="row mt-2" style="justify-content:flex-end;margin-top:20px">
+      <button class="btn-secondary" onclick="closeSettings()">Batal</button>
+      <button class="btn-primary" onclick="saveSettings()">Simpan Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const AVATARS = ["surprised","focused","thinking","smirk","laughing","determined","neutral","serious","angry","shouting"];
+  let uploadedAudioPath = "";
+  let scenes = [
+    {
+      duration: 5.0, step_num: 0, total_steps: 3, step_label: "", avatar: "surprised",
+      headline_top: "STOP BILANG", headline_accent: "\"I'M FINE\" TERUS!",
+      narration: "Masih sering jawab I'm fine? Ini bikin bahasa Inggris lo terdengar kaku!",
+      card: { type: "comparison", header: "Speaking Tips", bad: "I'm fine, thank you. And you?", good: "I'm doing great, thanks!" }
+    },
+    {
+      duration: 4.5, step_num: 1, total_steps: 3, step_label: "Situasi Santai", avatar: "focused",
+      headline_top: "PAKAI SAAT", headline_accent: "NGOBROL SANTAI",
+      narration: "Kalau lagi ngobrol sama teman, lo bisa pakai I'm doing great.",
+      card: { type: "example", header: "Casual Expression", phrase: "I'm doing great, thanks!", meaning: "Kabarku sangat baik, makasih!", example: "Hey! How's it going? I'm doing great, thanks!" }
+    },
+    {
+      duration: 4.0, step_num: 2, total_steps: 3, step_label: "Praktik", avatar: "laughing",
+      headline_top: "MAU TIPS", headline_accent: "SPEAKING LAINNYA?",
+      narration: "Save video ini buat latihan dan follow untuk tips bahasa Inggris lainnya!",
+      card: { type: "cta", header: "English Daily", title: "Follow untuk Tips Bahasa Inggris!", subtitle: "Save & Share Video Ini" }
+    }
+  ];
+
+  function toast(msg, isErr = false) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast" + (isErr ? " error" : "");
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 4200);
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function toggleRenderMode() {
+    const rmode = document.getElementById("renderMode").value;
+    document.getElementById("openrouterVideoBox").style.display = rmode === "openrouter_video" ? "block" : "none";
+    document.getElementById("localAudioBox").style.display = rmode === "local" ? "block" : "none";
+    const btn = document.getElementById("btnRender");
+    if (btn && !btn.disabled) {
+      btn.textContent = rmode === "openrouter_video" ? "🎬 Render Full AI Video" : "🎬 Render Video MP4";
+    }
+    toggleVideoAudioMode();
+  }
+
+  function toggleVideoAudioMode() {
+    const modeEl = document.getElementById("videoAudioMode");
+    if (!modeEl) return;
+    const external = modeEl.value === "openrouter_elevenlabs" || modeEl.value === "openrouter_tts";
+    const modelBox = document.getElementById("videoAudioModelBox");
+    const voiceBox = document.getElementById("videoAudioVoiceBox");
+    if (modelBox) modelBox.style.display = external ? "block" : "none";
+    if (voiceBox) voiceBox.style.display = external ? "block" : "none";
+    const nativeToggle = document.getElementById("videoGenerateAudio");
+    if (nativeToggle) {
+      nativeToggle.disabled = modeEl.value !== "video_model";
+      if (modeEl.value !== "video_model") nativeToggle.checked = false;
+    }
+  }
+
+  function toggleAudioMode() {
+    const mode = document.getElementById("audioMode").value;
+    const isOrTts = mode === "openrouter_elevenlabs" || mode === "openrouter_tts" || mode === "elevenlabs_direct";
+    document.getElementById("uploadBox").style.display = mode === "upload" ? "block" : "none";
+    document.getElementById("openrouterAudioBox").style.display = isOrTts ? "block" : "none";
+    document.getElementById("voiceRow").style.display = (isOrTts || mode === "gtts") ? "block" : "none";
+  }
+
+  function toggleElVoiceBrowser() {
+    const box = document.getElementById("elVoiceBrowser");
+    const open = box.style.display === "none";
+    box.style.display = open ? "block" : "none";
+    if (open && !document.getElementById("elVoiceList").children.length) {
+      loadElVoices();
+    }
+  }
+
+  async function loadElVoices() {
+    const listEl = document.getElementById("elVoiceList");
+    const hintEl = document.getElementById("elVoiceHint");
+    listEl.innerHTML = `<div class="hint">Memuat daftar voice ElevenLabs...</div>`;
+    try {
+      const search = document.getElementById("elSearchInput").value.trim();
+      const gender = document.getElementById("elGenderFilter").value;
+      const scope = document.getElementById("elScopeFilter").value;
+      const qs = new URLSearchParams({ language: "id", search, gender, scope });
+      const res = await fetch("/api/elevenlabs/voices?" + qs.toString());
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memuat voices");
+      if (data.needs_key) {
+        hintEl.innerHTML = "Belum ada <strong>ElevenLabs API Key</strong> di Settings (menampilkan preset bawaan OpenRouter). Isi ElevenLabs API Key di ⚙️ Settings untuk melihat seluruh voice bahasa Indonesia seperti <em>Ayu - Sweet and Natural</em>.";
+      } else {
+        hintEl.textContent = `Menampilkan ${data.voices.length} voice (${data.source === "elevenlabs_mine" ? "My Voices" : "Library Bahasa Indonesia"}).`;
+      }
+      const freeOnly = document.getElementById("elFreeOnly").checked;
+      let voices = data.voices || [];
+      if (freeOnly) {
+        voices = voices.filter(v => v.free_users_allowed !== false);
+      }
+      if (!voices.length) {
+        listEl.innerHTML = `<div class="hint">Tidak ada voice ditemukan${freeOnly ? " untuk Free Tier (coba hapus centang 'Hanya Free Tier' atau gunakan OpenRouter TTS)" : ""}.</div>`;
+        return;
+      }
+      listEl.innerHTML = voices.map(v => {
+        const meta = [v.gender, v.age, v.descriptive].filter(Boolean).join(" • ");
+        const badge = v.free_users_allowed === false
+          ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:#3b1d20;color:#fca5a5;margin-left:6px">Creator+</span>`
+          : `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:#143020;color:#86efac;margin-left:6px">Free OK</span>`;
+        const prevBtn = v.preview_url
+          ? `<button class="btn-secondary btn-sm" style="flex-shrink:0" type="button" onclick="previewElVoice('${escapeHtml(v.preview_url)}')">▶</button>`
+          : "";
+        return `
+          <div class="output-row" style="align-items:flex-start">
+            <div style="flex:1;min-width:0;white-space:normal;word-break:break-word;line-height:1.35">
+              <div style="font-weight:700">${escapeHtml(v.name)}${badge}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">${escapeHtml(meta || v.voice_id)}</div>
+            </div>
+            <div class="row" style="flex-wrap:nowrap;flex-shrink:0;gap:6px">
+              ${prevBtn}
+              <button class="btn-primary btn-sm" type="button" onclick="pickElVoice('${escapeHtml(v.voice_id)}','${escapeHtml(v.name)}')">Pakai</button>
+            </div>
+          </div>`;
+      }).join("");
+    } catch (e) {
+      listEl.innerHTML = `<div class="hint" style="color:#fca5a5">${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  function previewElVoice(url) {
+    const au = document.getElementById("elPreviewAudio");
+    au.src = url;
+    au.play().catch(() => toast("Gagal memutar preview audio.", true));
+  }
+
+  function pickElVoice(voiceId, name) {
+    document.getElementById("audioVoiceQuick").value = voiceId;
+    toast(`Voice dipilih: ${name} (${voiceId})`);
+  }
+
+  async function refreshVideoModels() {
+    try {
+      const res = await fetch("/api/video-models");
+      const data = await res.json();
+      const dl = document.getElementById("videoModelPresets");
+      if (data.models && data.models.length) {
+        dl.innerHTML = data.models.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name || m.id)}</option>`).join("");
+        toast(`Berhasil memuat ${data.models.length} model video (${data.source}).`);
+      } else {
+        toast("Tidak ada model video dikembalikan.", true);
+      }
+    } catch (e) {
+      toast("Gagal memuat model video: " + e.message, true);
+    }
+  }
+
+  async function refreshSpeechModels() {
+    try {
+      const res = await fetch("/api/speech-models");
+      const data = await res.json();
+      const dl = document.getElementById("ttsModelPresets");
+      if (data.models && data.models.length) {
+        dl.innerHTML = data.models.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name || m.id)}</option>`).join("");
+        toast(`Berhasil memuat ${data.models.length} model TTS (${data.source}).`);
+      } else {
+        toast("Tidak ada model TTS dikembalikan.", true);
+      }
+    } catch (e) {
+      toast("Gagal memuat model TTS: " + e.message, true);
+    }
+  }
+
+  function renderScenes() {
+    const box = document.getElementById("scenesContainer");
+    box.innerHTML = scenes.map((s, idx) => {
+      const c = s.card || { type: "example" };
+      let cardFields = "";
+      if (c.type === "comparison") {
+        cardFields = `
+          <div class="grid-2 mt-1">
+            <div><label>Hindari (Bad)</label><input type="text" value="${escapeHtml(c.bad)}" onchange="updateCard(${idx}, 'bad', this.value)" /></div>
+            <div><label>Pakai Ini (Good)</label><input type="text" value="${escapeHtml(c.good)}" onchange="updateCard(${idx}, 'good', this.value)" /></div>
+          </div>`;
+      } else if (c.type === "list") {
+        cardFields = `
+          <div class="mt-1">
+            <label>Items (satu per baris, maks 4)</label>
+            <textarea style="min-height:70px" onchange="updateCardList(${idx}, this.value)">${escapeHtml((c.items || []).join("\n"))}</textarea>
+          </div>
+          <div class="mt-1" style="max-width:160px">
+            <label>Active Index (0-3)</label>
+            <input type="number" min="0" max="3" value="${c.active_index ?? 0}" onchange="updateCard(${idx}, 'active_index', parseInt(this.value)||0)" />
+          </div>`;
+      } else if (c.type === "cta") {
+        cardFields = `
+          <div class="grid-2 mt-1">
+            <div><label>Judul CTA</label><input type="text" value="${escapeHtml(c.title)}" onchange="updateCard(${idx}, 'title', this.value)" /></div>
+            <div><label>Tombol CTA</label><input type="text" value="${escapeHtml(c.subtitle)}" onchange="updateCard(${idx}, 'subtitle', this.value)" /></div>
+          </div>`;
+      } else {
+        cardFields = `
+          <div class="grid-2 mt-1">
+            <div><label>Frasa Inggris</label><input type="text" value="${escapeHtml(c.phrase)}" onchange="updateCard(${idx}, 'phrase', this.value)" /></div>
+            <div><label>Arti</label><input type="text" value="${escapeHtml(c.meaning)}" onchange="updateCard(${idx}, 'meaning', this.value)" /></div>
+          </div>
+          <div class="mt-1"><label>Contoh Kalimat</label><input type="text" value="${escapeHtml(c.example)}" onchange="updateCard(${idx}, 'example', this.value)" /></div>`;
+      }
+
+      return `
+        <div class="scene-item">
+          <div class="scene-header">
+            <span class="scene-pill">Scene ${idx + 1} ${s.step_num ? `• Langkah ${s.step_num}/${s.total_steps}` : "• Hook"}</span>
+            <button class="btn-danger" onclick="removeScene(${idx})">Hapus</button>
+          </div>
+          <div class="grid-3">
+            <div><label>Durasi (detik)</label><input type="number" step="0.1" value="${s.duration}" onchange="scenes[${idx}].duration=parseFloat(this.value)||3.5" /></div>
+            <div><label>Step Label</label><input type="text" value="${escapeHtml(s.step_label)}" onchange="scenes[${idx}].step_label=this.value" /></div>
+            <div><label>Avatar Pa Apep</label>
+              <select onchange="scenes[${idx}].avatar=this.value">
+                ${AVATARS.map(a => `<option value="${a}" ${s.avatar===a?"selected":""}>${a}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="grid-2 mt-1">
+            <div><label>Headline Atas (Putih)</label><input type="text" value="${escapeHtml(s.headline_top)}" onchange="scenes[${idx}].headline_top=this.value" /></div>
+            <div><label>Headline Aksen (Kuning)</label><input type="text" value="${escapeHtml(s.headline_accent)}" onchange="scenes[${idx}].headline_accent=this.value" /></div>
+          </div>
+          <div class="mt-1">
+            <label>Narasi VO / Subtitle</label>
+            <textarea style="min-height:54px" onchange="scenes[${idx}].narration=this.value">${escapeHtml(s.narration)}</textarea>
+          </div>
+          <div class="grid-2 mt-1">
+            <div><label>Tipe Kartu</label>
+              <select onchange="changeCardType(${idx}, this.value)">
+                <option value="comparison" ${c.type==="comparison"?"selected":""}>comparison (Hindari vs Pakai)</option>
+                <option value="example" ${c.type==="example"?"selected":""}>example (Frasa + Arti + Contoh)</option>
+                <option value="list" ${c.type==="list"?"selected":""}>list (Daftar Poin)</option>
+                <option value="cta" ${c.type==="cta"?"selected":""}>cta (Ajakan Follow/Save)</option>
+              </select>
+            </div>
+            <div><label>Header Kartu</label><input type="text" value="${escapeHtml(c.header||"English Tips")}" onchange="updateCard(${idx}, 'header', this.value)" /></div>
+          </div>
+          ${cardFields}
+        </div>`;
+    }).join("");
+  }
+
+  function updateCard(idx, key, val) {
+    scenes[idx].card = scenes[idx].card || { type: "example" };
+    scenes[idx].card[key] = val;
+  }
+  function updateCardList(idx, val) {
+    scenes[idx].card.items = val.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 4);
+  }
+  function changeCardType(idx, type) {
+    const header = (scenes[idx].card && scenes[idx].card.header) || "English Tips";
+    if (type === "comparison") scenes[idx].card = { type, header, bad: "", good: "" };
+    else if (type === "list") scenes[idx].card = { type, header, items: ["1. ...", "2. ..."], active_index: 0 };
+    else if (type === "cta") scenes[idx].card = { type, header, title: "Follow untuk Tips Lainnya!", subtitle: "Save & Share Video Ini" };
+    else scenes[idx].card = { type, header, phrase: "", meaning: "", example: "" };
+    renderScenes();
+  }
+  function addScene() {
+    scenes.push({
+      duration: 4.0, step_num: scenes.length, total_steps: scenes.length, step_label: "Langkah",
+      avatar: "thinking", headline_top: "JUDUL", headline_accent: "POIN BARU",
+      narration: "Teks narasi scene baru.",
+      card: { type: "example", header: "English Tips", phrase: "", meaning: "", example: "" }
+    });
+    renderScenes();
+  }
+  function removeScene(idx) {
+    if (scenes.length <= 1) return toast("Minimal harus ada 1 scene.", true);
+    scenes.splice(idx, 1);
+    renderScenes();
+  }
+
+  function copyVoText() {
+    const txt = scenes.map(s => (s.narration || "").trim()).filter(Boolean).join("\n\n");
+    navigator.clipboard.writeText(txt).then(() => toast("Teks VO disalin ke clipboard! Siap ditempel ke ElevenLabs."));
+  }
+
+  async function loadSettings() {
+    const res = await fetch("/api/settings");
+    const cfg = await res.json();
+    document.getElementById("cfgApiKey").value = cfg.openrouter_api_key || "";
+    document.getElementById("cfgElevenLabsKey").value = cfg.elevenlabs_api_key || "";
+    document.getElementById("cfgScriptModel").value = cfg.script_model || "google/gemini-3.8-flash";
+    document.getElementById("scriptModelQuick").value = cfg.script_model || "google/gemini-3.8-flash";
+    document.getElementById("cfgRenderMode").value = cfg.render_mode || "local";
+    document.getElementById("renderMode").value = cfg.render_mode || "local";
+    document.getElementById("cfgVideoModel").value = cfg.video_model || "google/veo-3.1-fast";
+    document.getElementById("videoModelQuick").value = cfg.video_model || "google/veo-3.1-fast";
+    document.getElementById("videoDuration").value = String(cfg.video_duration || 8);
+    document.getElementById("videoClipMode").value = cfg.video_clip_mode || "single";
+    document.getElementById("videoGenerateAudio").checked = cfg.video_generate_audio !== false;
+    document.getElementById("videoAudioMode").value = cfg.video_audio_mode || (cfg.video_generate_audio === false ? "none" : "video_model");
+    document.getElementById("videoAudioModelQuick").value = cfg.video_audio_model || cfg.audio_model || "elevenlabs/eleven-v4";
+    document.getElementById("videoAudioVoiceQuick").value = cfg.video_audio_voice || cfg.audio_voice || "Ayu";
+    document.getElementById("cfgAudioMode").value = cfg.audio_mode || "openrouter_tts";
+    document.getElementById("audioMode").value = cfg.audio_mode || "openrouter_tts";
+    document.getElementById("cfgAudioModel").value = cfg.audio_model || "google/gemini-3.8-flash-tts";
+    document.getElementById("audioModelQuick").value = cfg.audio_model || "google/gemini-3.8-flash-tts";
+    document.getElementById("cfgAudioVoice").value = cfg.audio_voice || "Kore";
+    document.getElementById("audioVoiceQuick").value = cfg.audio_voice || "Kore";
+    toggleRenderMode();
+    toggleVideoAudioMode();
+    toggleAudioMode();
+
+    const dot = document.getElementById("apiDot");
+    const status = document.getElementById("apiStatus");
+    if (cfg.has_api_key) {
+      dot.classList.add("ok");
+      status.innerHTML = `<span class="status-dot ok" id="apiDot"></span>OpenRouter Terhubung`;
+    } else {
+      status.innerHTML = `<span class="status-dot" id="apiDot"></span>API belum diisi`;
+    }
+  }
+
+  function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+  function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
+  async function saveSettings() {
+    const payload = {
+      openrouter_api_key: document.getElementById("cfgApiKey").value.trim(),
+      elevenlabs_api_key: document.getElementById("cfgElevenLabsKey").value.trim(),
+      script_model: document.getElementById("cfgScriptModel").value.trim(),
+      render_mode: document.getElementById("cfgRenderMode").value,
+      video_model: document.getElementById("cfgVideoModel").value.trim(),
+      video_audio_mode: document.getElementById("videoAudioMode").value,
+      video_audio_model: document.getElementById("videoAudioModelQuick").value.trim(),
+      video_audio_voice: document.getElementById("videoAudioVoiceQuick").value.trim(),
+      audio_mode: document.getElementById("cfgAudioMode").value,
+      audio_model: document.getElementById("cfgAudioModel").value.trim(),
+      audio_voice: document.getElementById("cfgAudioVoice").value.trim(),
+    };
+    const res = await fetch("/api/settings", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      toast("Settings tersimpan!");
+      closeSettings();
+      loadSettings();
+    } else {
+      toast("Gagal menyimpan settings.", true);
+    }
+  }
+
+  async function generateBrief() {
+    const brief = document.getElementById("briefInput").value.trim();
+    if (!brief) return toast("Masukkan brief terlebih dahulu.", true);
+    const btn = document.getElementById("btnGenerate");
+    btn.disabled = true;
+    btn.textContent = "⏳ Generating...";
+    try {
+      const res = await fetch("/api/generate-brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brief,
+          video_type: document.getElementById("videoType").value,
+          script_model: document.getElementById("scriptModelQuick").value.trim(),
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal generate brief");
+      document.getElementById("videoTitle").value = data.script.title || "Video Baru";
+      scenes = data.script.scenes || [];
+      renderScenes();
+      toast("Brief berhasil diubah menjadi skrip scene! Silakan tinjau & render.");
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ Generate Brief";
+    }
+  }
+
+  async function uploadAudio() {
+    const fileInput = document.getElementById("audioFile");
+    if (!fileInput.files.length) return;
+    const f = fileInput.files[0];
+    const st = document.getElementById("uploadStatus");
+    st.textContent = "Mengupload...";
+    const res = await fetch("/api/upload-audio?name=" + encodeURIComponent(f.name), {
+      method: "POST", body: f
+    });
+    const data = await res.json();
+    if (res.ok) {
+      uploadedAudioPath = data.audio_path;
+      st.textContent = "Siap dipakai: " + f.name;
+      toast("Audio VO berhasil diupload!");
+    } else {
+      st.textContent = "Gagal upload.";
+      toast(data.error || "Gagal upload audio", true);
+    }
+  }
+
+  let currentRenderJobId = null;
+
+  function setRenderProgress(pct, msg) {
+    const box = document.getElementById("renderProgressBox");
+    const bar = document.getElementById("renderProgressBar");
+    const msgEl = document.getElementById("renderProgressMsg");
+    const pctEl = document.getElementById("renderProgressPct");
+    box.style.display = "block";
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    bar.style.width = clamped + "%";
+    pctEl.textContent = clamped + "%";
+    if (msg) msgEl.textContent = msg;
+  }
+
+  async function cancelRender() {
+    if (!currentRenderJobId) return;
+    const cancelBtn = document.getElementById("btnCancelRender");
+    cancelBtn.disabled = true;
+    cancelBtn.textContent = "Membatalkan...";
+    try {
+      await fetch("/api/render/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ job_id: currentRenderJobId }),
+      });
+    } catch (e) {
+      toast("Gagal mengirim cancel: " + e.message, true);
+    }
+  }
+
+  async function renderVideo() {
+    const btn = document.getElementById("btnRender");
+    const renderMode = document.getElementById("renderMode").value;
+    btn.disabled = true;
+    btn.textContent = renderMode === "openrouter_video"
+      ? "⏳ Render AI Video (tunggu 30-180 dtk)..."
+      : "⏳ Merender MP4...";
+    const cancelBtn = document.getElementById("btnCancelRender");
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = "Cancel";
+    setRenderProgress(2, "Memulai render...");
+    try {
+      const audioMode = document.getElementById("audioMode").value;
+      const startRes = await fetch("/api/render/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          script: { title: document.getElementById("videoTitle").value.trim(), scenes },
+          render_mode: renderMode,
+          video_model: document.getElementById("videoModelQuick").value.trim(),
+          video_duration: parseInt(document.getElementById("videoDuration").value, 10) || 8,
+          video_clip_mode: document.getElementById("videoClipMode").value,
+          video_generate_audio: document.getElementById("videoGenerateAudio").checked,
+          video_audio_mode: document.getElementById("videoAudioMode").value,
+          video_audio_model: document.getElementById("videoAudioModelQuick").value.trim(),
+          video_audio_voice: document.getElementById("videoAudioVoiceQuick").value.trim(),
+          audio_mode: audioMode,
+          audio_path: audioMode === "upload" ? uploadedAudioPath : "",
+          audio_model: document.getElementById("audioModelQuick").value.trim(),
+          audio_voice: document.getElementById("audioVoiceQuick").value.trim(),
+        })
+      });
+      const startData = await startRes.json();
+      if (!startRes.ok) throw new Error(startData.error || "Gagal memulai render");
+      currentRenderJobId = startData.job_id;
+
+      let finalData = null;
+      while (true) {
+        await new Promise(r => setTimeout(r, 500));
+        const stRes = await fetch("/api/render/status?id=" + encodeURIComponent(currentRenderJobId));
+        const st = await stRes.json();
+        if (!stRes.ok) throw new Error(st.error || "Gagal memeriksa status render");
+        setRenderProgress(st.progress ?? 0, st.message || "Merender...");
+        if (st.status === "done") {
+          finalData = st.result;
+          break;
+        }
+        if (st.status === "cancelled") {
+          toast("Render dibatalkan.");
+          document.getElementById("renderProgressBox").style.display = "none";
+          return;
+        }
+        if (st.status === "error") {
+          throw new Error(st.error || "Render gagal");
+        }
+      }
+
+      const data = finalData;
+      const vp = document.getElementById("videoPlayer");
+      vp.src = data.video_url + "?t=" + Date.now();
+      vp.load();
+      const dl = document.getElementById("downloadLink");
+      dl.href = data.video_url; dl.download = data.video_name; dl.style.display = "inline-block";
+      const vl = document.getElementById("voTextLink");
+      vl.href = data.vo_text_url; vl.style.display = "inline-block";
+      toast("Video selesai dirender: " + data.video_name);
+      loadOutputs();
+    } catch (e) {
+      toast(e.message, true);
+      document.getElementById("renderProgressBox").style.display = "none";
+    } finally {
+      currentRenderJobId = null;
+      btn.disabled = false;
+      cancelBtn.disabled = false;
+      cancelBtn.textContent = "Cancel";
+      toggleRenderMode();
+    }
+  }
+
+  async function loadOutputs() {
+    const res = await fetch("/api/outputs");
+    const data = await res.json();
+    const box = document.getElementById("outputList");
+    if (!data.files || !data.files.length) {
+      box.innerHTML = `<div class="hint">Belum ada video di folder output/.</div>`;
+      return;
+    }
+    box.innerHTML = data.files.map(f => `
+      <div class="output-row">
+        <span class="name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+        <span style="color:var(--muted);font-size:11px">${f.size_kb} KB</span>
+        <button class="btn-secondary btn-sm" onclick="playOutput('${escapeHtml(f.url)}','${escapeHtml(f.name)}')">▶</button>
+      </div>
+    `).join("");
+  }
+
+  function playOutput(url, name) {
+    const vp = document.getElementById("videoPlayer");
+    vp.src = url + "?t=" + Date.now();
+    vp.play().catch(()=>{});
+    const dl = document.getElementById("downloadLink");
+    dl.href = url; dl.download = name; dl.style.display = "inline-block";
+  }
+
+  // Init
+  loadSettings();
+  renderScenes();
+  loadOutputs();
+</script>
+</body>
+</html>
+

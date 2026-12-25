@@ -1,0 +1,25 @@
+# Secrets & local config
+config.json
+*.env
+.env*
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.codebase-memory/
+
+# Generated media & uploads
+output/
+*.mp4
+*.mp3
+*.wav
+*_vo.txt
+AQPh4_*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
